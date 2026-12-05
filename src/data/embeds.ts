@@ -7,6 +7,20 @@ export interface EmbedEntry {
 }
 
 export const EMBEDS: EmbedEntry[] = [
+  // 12 个核心种子计算器（全部开放无广告免费嵌入，用于定向获取真实外链）
+  { slug: 'carpet-calculator', height: 1580 },
+  { slug: 'wallpaper-calculator', height: 1540 },
+  { slug: 'stair-calculator', height: 1860 },
+  { slug: 'rafter-calculator', height: 1680 },
+  { slug: 'rafter-span-chart', height: 1320 },
+  { slug: 'joist-span-calculator', height: 1380 },
+  { slug: 'conduit-fill-calculator', height: 1560 },
+  { slug: 'voltage-drop-calculator', height: 1520 },
+  { slug: 'btu-calculator', height: 1460 },
+  { slug: 'square-footage-calculator', height: 1520 },
+  { slug: 'retaining-wall-calculator', height: 1620 },
+  { slug: 'salt-pool-calculator', height: 1480 },
+  // 既有已公开的嵌入地址（保持兼容不破坏外部引用）
   { slug: 'concrete-calculator', height: 1920 },
   { slug: 'concrete-slab-calculator', height: 1820 },
   { slug: 'concrete-bag-calculator', height: 1640 },

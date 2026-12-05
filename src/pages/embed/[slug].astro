@@ -9,10 +9,13 @@ import type { CalculatorDef } from '../../lib/calc-types';
 
 export async function getStaticPaths() {
   const defs = import.meta.glob<{ default: CalculatorDef }>('../../calculators/*.ts');
+  const fileKey = (slug: string) => {
+    if (slug === 'rafter-span-chart') return '../../calculators/rafter-span.ts';
+    return `../../calculators/${slug.replace(/-calculator$/, '')}.ts`;
+  };
   return Promise.all(
     EMBEDS.map(async ({ slug }) => {
-      const file = `../../calculators/${slug.replace(/-calculator$/, '')}.ts`;
-      const def = slug === 'concrete-calculator' ? undefined : (await defs[file]()).default;
+      const def = slug === 'concrete-calculator' ? undefined : (await defs[fileKey(slug)]()).default;
       return { params: { slug }, props: { slug, def } };
     }),
   );

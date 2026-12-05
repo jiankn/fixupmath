@@ -1,23 +1,168 @@
 ---
 import Page from '../components/Page.astro';
 import { SITE } from '../site';
+
+const origin = new URL('/', Astro.site).href;
+const aboutSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: new URL('/about/', Astro.site).href,
+  description: `How ${SITE.name} builds, verifies, and cites its home improvement and construction calculators.`,
+  mainEntity: { '@id': `${origin}#organization` },
+};
+
+const standards = [
+  {
+    tool: 'Stair Calculator',
+    href: '/stair-calculator/',
+    source: 'International Residential Code (IRC) Section R311.7',
+    scope: 'Max 7¾ in riser, min 10 in tread, min 36 in width, 151 in max flight rise, and framing square layout.',
+  },
+  {
+    tool: 'Joist Span Calculator',
+    href: '/joist-span-calculator/',
+    source: 'AWC DCA 6-15 Prescriptive Residential Wood Deck Construction Guide, Table 2',
+    scope: 'Published No. 2 deck joist clear spans (40 psf live + 10 psf dead, wet service, L/360) without interpolation.',
+  },
+  {
+    tool: 'Rafter Span Chart',
+    href: '/rafter-span-chart/',
+    source: 'Southern Forest Products Association (SFPA) 2013 Span Tables, Tables 17 & 19',
+    scope: 'Southern Pine No. 2 horizontal rafter spans under 20 psf and 40 psf roof live/snow loads (L/240).',
+  },
+  {
+    tool: 'Rafter Calculator',
+    href: '/rafter-calculator/',
+    source: 'Standard roof framing geometry & common rafter cut layout',
+    scope: 'Slope length with ridge deduction, overhang tail, plumb/seat cut angles, and framing square marks.',
+  },
+  {
+    tool: 'Conduit Fill Calculator',
+    href: '/conduit-fill-calculator/',
+    source: 'National Electrical Code (NEC) Chapter 9 Tables 1, 4, 5 & Note 2',
+    scope: '53% / 31% / 40% fill limits for EMT, PVC 40, PVC 80, mixed THHN wire sizes, and 3-wire jam-ratio check.',
+  },
+  {
+    tool: 'Voltage Drop Calculator',
+    href: '/voltage-drop-calculator/',
+    source: 'NEC Chapter 9 Table 8 & Informational Notes (210.19 / 215.2)',
+    scope: '75°C copper/aluminum DC resistance with 3% branch-circuit and 5% combined feeder+branch benchmarks.',
+  },
+  {
+    tool: 'Carpet Calculator',
+    href: '/carpet-calculator/',
+    source: 'CRI 105 Standard for Installation of Residential Carpet (§5.1–5.3)',
+    scope: 'Separates area budgets from single-piece 12/13.5/15 ft roll cuts with 3 in trim per wall and visual roll layout.',
+  },
+  {
+    tool: 'Wallpaper Calculator',
+    href: '/wallpaper-calculator/',
+    source: 'Wallcoverings Association Pattern Match Guidelines',
+    scope: 'Per-wall strip counts with random, straight-match, and drop-match allowances plus a visual single-roll cut map.',
+  },
+  {
+    tool: 'BTU Calculator',
+    href: '/btu-calculator/',
+    source: 'ENERGY STAR Room Air Conditioner Sizing & ACCA Manual J',
+    scope: 'Baseline cooling table at 8 ft ceilings with sun, shade, kitchen, and occupancy adjustments, clearly bounded against Manual J.',
+  },
+  {
+    tool: 'Square Footage Calculator',
+    href: '/square-footage-calculator/',
+    source: 'Multi-zone planar geometry with mixed US/metric conversion',
+    scope: 'Combines non-overlapping rectangles, triangles, circles, and trapezoids into one project total.',
+  },
+  {
+    tool: 'Retaining Wall Calculator',
+    href: '/retaining-wall-calculator/',
+    source: 'Allan Block Residential Installation Guidelines',
+    scope: 'Straight segmental wall blocks, cap units, compacted base gravel, and drainage aggregate.',
+  },
+  {
+    tool: 'Salt Pool Calculator',
+    href: '/salt-pool-calculator/',
+    source: 'Pool water volume & salinity mass balance (8.34 lb/gal)',
+    scope: 'Calculates 40-lb salt bags to raise current ppm to target ppm, or dilution fraction when salinity is too high.',
+  },
+];
 ---
 
-<Page title="About" description={`What ${SITE.name} is, how the calculators are built, and how to reach us.`}>
+<Page
+  title="About FixUpMath: Methodology & Standards"
+  description={`How ${SITE.name} builds, verifies, and cites its construction and home improvement calculators using published building codes and manufacturer data.`}
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(aboutSchema)} />
+
   <p>
-    {SITE.name} publishes free calculators for home improvement, landscaping, and small construction projects. The goal
-    is simple: help you buy the right amount of material the first time, in the units stores and suppliers actually
-    sell.
+    {SITE.name} is an independent reference of free calculators for home improvement, electrical, framing, landscaping, and
+    remodeling projects. Every tool is built to answer one practical question clearly: what material quantities, cut lengths,
+    or code checks you need before you buy or cut.
   </p>
-  <h2>How the calculators are built</h2>
+
+  <h2 id="methodology">How every calculator is built and verified</h2>
   <ul>
-    <li>Every calculator shows the formula it uses and the assumptions behind it, such as bag yields or material density.</li>
-    <li>Formulas are covered by automated tests with hand-checked examples, so a change cannot silently break a result.</li>
-    <li>Quantities are rounded up to whole bags, boards, or ordering increments, because running short costs more than a little leftover.</li>
+    <li>
+      <strong>Transparent formulas on every page:</strong> Every calculator displays its exact mathematical formula, rounding
+      rule, waste allowance, and unit conversion factors directly below the live result.
+    </li>
+    <li>
+      <strong>Published tables are never extrapolated:</strong> Where a tool checks structural spans or electrical code limits
+      (such as AWC deck joist spans, SFPA rafter tables, or NEC conduit fill), we use the published table values directly and
+      return an unavailable or out-of-code state when an input falls outside the table.
+    </li>
+    <li>
+      <strong>Automated regression testing before every deploy:</strong> Our calculation engines are covered by an automated
+      test suite of over 250 hand-checked assertions covering US/metric conversions, rounding boundaries, edge cases, and
+      published reference spots so updates cannot silently break a formula.
+    </li>
+    <li>
+      <strong>Real purchasing units, not just raw geometry:</strong> Whenever materials are sold in fixed rolls, bundles,
+      boards, or bags, we separate theoretical area or volume from actual store quantities and show leftover waste clearly.
+    </li>
   </ul>
-  <h2>Limits</h2>
+
+  <h2 id="standards">Primary codes &amp; reference standards</h2>
   <p>
-    Results are planning estimates. Local codes, engineered plans, and your supplier's product data always take
-    priority. If you spot an error, please <a href="/contact/">tell us</a> and we will fix it.
+    Below are the primary building codes, trade standards, and technical guides cited across our core calculators:
   </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Calculator</th>
+          <th scope="col">Primary source</th>
+          <th scope="col">What it governs</th>
+        </tr>
+      </thead>
+      <tbody>
+        {standards.map((item) => (
+          <tr>
+            <td><a href={item.href}>{item.tool}</a></td>
+            <td>{item.source}</td>
+            <td>{item.scope}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="limits">Scope and engineering limits</h2>
+  <p>
+    All results on {SITE.name} are planning estimates intended to reduce ordering mistakes and speed up layout checks. They do
+    not replace stamped engineering drawings, a licensed electrician or structural engineer, manufacturer installation sheets,
+    or your local Authority Having Jurisdiction (AHJ). Local amendments to the IRC or NEC always take priority over model
+    codes.
+  </p>
+
+  <h2 id="corrections">Open source, corrections &amp; contact</h2>
+  <p>
+    Our calculation engines and test suite are published in the
+    <a href="https://github.com/jiankn/fixupmath">FixUpMath GitHub repository</a>, alongside a concise
+    <a href="https://github.com/jiankn/fixupmath-standards">building code and formula reference</a>. Accuracy matters more
+    than feature count. If you spot a discrepancy against a current code edition, manufacturer data sheet, or field
+    measurement, email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> or visit our
+    <a href="/contact/">contact page</a>. Verified formula corrections are prioritized and documented with updated page dates.
+  </p>
+  <p class="muted small">Last updated <time datetime="2026-12-05">December 5, 2026</time>.</p>
 </Page>

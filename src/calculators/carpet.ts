@@ -2,6 +2,7 @@
 import type { CalculatorDef, ResultRow } from '../lib/calc-types';
 import { lenFt, num, price } from '../lib/calc-types';
 import { ceilTo, fmt, money } from '../lib/format';
+import { carpetRollSvg } from '../lib/figures';
 import { areaShapes, areaFt2, wasteField } from './shared';
 
 const trimPerWallIn = 3; // CRI 105 §5.3
@@ -50,6 +51,31 @@ const def: CalculatorDef = {
       { label: 'Pile along length', value: singlePieceLength(length, width, roll) },
       { label: 'Pile along width', value: singlePieceLength(width, length, roll) },
     ] : [];
+    if (hasRoomDimensions) {
+      const fitA = width + trimAcrossRoomFt <= roll + 1e-9;
+      const fitB = length + trimAcrossRoomFt <= roll + 1e-9;
+      if (fitA || fitB) {
+        const cutA = ceilTo(length + trimAcrossRoomFt, 0.01);
+        const cutB = ceilTo(width + trimAcrossRoomFt, 0.01);
+        const useA = fitA && (!fitB || cutA <= cutB + 1e-9);
+        const bestCut = useA ? cutA : cutB;
+        const usedAcross = (useA ? width : length) + trimAcrossRoomFt;
+        const remnant = Math.max(0, roll - usedAcross);
+        const billedSqft = bestCut * roll;
+        cuts.push({
+          label: 'Billed roll area (best single cut)',
+          value: `${fmt(billedSqft, 1)} ft² (${fmt(billedSqft / 9, 1)} yd²)`,
+          note: `Full ${roll} ft roll width × ${fmt(bestCut)} ft cut`,
+        });
+        if (remnant > 0.01) {
+          cuts.push({
+            label: 'Remnant strip width',
+            value: `${fmt(remnant, 2)} ft`,
+            note: 'Leftover width along the full cut length',
+          });
+        }
+      }
+    }
     const cost: ResultRow[] = [];
     const py = price(v, 'priceSqyd');
     const pp = price(v, 'pricePad');
@@ -62,6 +88,7 @@ const def: CalculatorDef = {
       value: fmt(sqyd, 1),
       unit: 'square yards',
       sub: `${fmt(need, 1)} ft² including ${waste}% extra · ${fmt(area, 1)} ft² of floor`,
+      figure: hasRoomDimensions ? carpetRollSvg(length, width, roll, trimPerWallIn) : undefined,
       blocks: [
         { title: `Single-piece cut from a ${roll} ft roll`, rows: cuts },
         { title: 'Pad', rows: [{ label: 'Carpet pad (no waste)', value: `${fmt(area / 9, 1)} yd²` }] },

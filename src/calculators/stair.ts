@@ -66,6 +66,13 @@ const def: CalculatorDef = {
     if (issues.length) advice = `Check your local code: ${issues.join(', ')} ${issues.length > 1 ? 'are' : 'is'} outside IRC limits for homes.`;
     if (!s.risers) advice = 'Enter the total rise to lay out the stairs.';
 
+    const maxFlightRise = s.flights.length ? Math.max(...s.flights.map((f) => f.risers * s.riserIn)) : 0;
+    const riserOk = s.risers > 0 && s.riserIn <= IRC_MAX_RISER_IN + 1e-9;
+    const treadOk = tread >= IRC_MIN_TREAD_IN - 1e-9;
+    const widthOk = width >= 36 - 1e-9;
+    const flightOk = maxFlightRise <= IRC_MAX_FLIGHT_RISE_IN + 1e-9;
+    const comfortNote = s.comfort >= 24 && s.comfort <= 25 ? 'Inside ideal 24–25 in band' : 'Outside typical 24–25 in comfort band';
+
     return {
       label: 'Risers',
       value: String(s.risers),
@@ -93,6 +100,24 @@ const def: CalculatorDef = {
             { label: 'Stringers per flight', value: String(perFlight), note: `For a ${ftIn(width)} wide stair` },
             { label: 'Buy', value: `${perFlight * s.flights.length} × 2×12 at ${stockLengthFt(longest + 6)} ft`, note: 'Longest stringer plus 6 in for end cuts' },
           ],
+        },
+        {
+          title: 'IRC R311.7 code check',
+          rows: s.risers ? [
+            { label: 'Max riser (≤ 7¾ in)', value: riserOk ? `Pass · ${fmt(s.riserIn, 2)} in` : `Out of code · ${fmt(s.riserIn, 2)} in`, note: 'IRC R311.7.5.1' },
+            { label: 'Min tread (≥ 10 in)', value: treadOk ? `Pass · ${fmt(tread, 2)} in` : `Out of code · ${fmt(tread, 2)} in`, note: 'IRC R311.7.5.2' },
+            { label: 'Min stair width (≥ 36 in)', value: widthOk ? `Pass · ${fmt(width, 1)} in` : `Out of code · ${fmt(width, 1)} in`, note: 'IRC R311.7.1' },
+            { label: 'Flight rise (≤ 151 in)', value: flightOk ? `Pass · ${fmt(maxFlightRise, 1)} in` : `Needs landing · ${fmt(maxFlightRise, 1)} in`, note: 'IRC R311.7.3' },
+            { label: 'Comfort rule (2R + T)', value: `${fmt(s.comfort, 1)} in`, note: comfortNote },
+          ] : [],
+        },
+        {
+          title: 'Framing square marks',
+          rows: s.risers && tread > 0 ? [
+            { label: 'Tongue (rise)', value: ftIn(s.riserIn), note: `${fmt(s.riserIn, 3)} in` },
+            { label: 'Blade (run)', value: ftIn(tread), note: `${fmt(tread, 2)} in` },
+            { label: 'Stair angle', value: `${fmt(s.angle, 1)}°`, note: 'Verify bottom riser deduction for finish tread thickness' },
+          ] : [],
         },
       ],
       advice,

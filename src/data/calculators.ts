@@ -108,6 +108,41 @@ export const CALCULATORS: CalculatorEntry[] = [
   { slug: 'salt-pool-calculator', name: 'Salt Pool Calculator', category: 'pool', status: 'live', summary: 'Pounds and bags of salt for a saltwater pool.', related: ['pool-volume-calculator', 'pool-calculator', 'sand-calculator'], keywords: ['saltwater pool', 'salinity', 'salt generator', 'pool salt bags', 'chlorine generator', 'ppm salt'] },
 ];
 
+// 种子索引集：在全站索引恢复期，只让 12 个差异化/有历史验证的核心计算器 + 首页 + About 进入 sitemap 和索引。
+// 其余计算器对用户完全可用（HTTP 200），但输出 noindex, follow，避免零权重阶段稀释站点级质量密度。
+// 待这批种子页稳定重入索引并获得自然展示后，再分批把下一批 slug 加入此列表即可放开收录。
+export const INDEX_SEED_SLUGS = [
+  'carpet-calculator',
+  'wallpaper-calculator',
+  'stair-calculator',
+  'rafter-calculator',
+  'rafter-span-chart',
+  'joist-span-calculator',
+  'conduit-fill-calculator',
+  'voltage-drop-calculator',
+  'btu-calculator',
+  'square-footage-calculator',
+  'retaining-wall-calculator',
+  'salt-pool-calculator',
+] as const;
+
+const INDEX_SEED_SET: ReadonlySet<string> = new Set(INDEX_SEED_SLUGS);
+export const INDEXABLE_STATIC_PATHS: ReadonlySet<string> = new Set(['/', '/about/']);
+
+export const isIndexableCalculator = (slug: string) => INDEX_SEED_SET.has(slug);
+
+export const isIndexablePath = (pathname: string) => {
+  const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  if (INDEXABLE_STATIC_PATHS.has(normalized)) return true;
+  const slug = normalized.replace(/^\/|\/$/g, '');
+  return !slug.includes('/') && INDEX_SEED_SET.has(slug);
+};
+
+export const seedCalculators = () =>
+  INDEX_SEED_SLUGS.map((slug) => CALCULATORS.find((c) => c.slug === slug)).filter(
+    (c): c is CalculatorEntry => !!c && c.status === 'live',
+  );
+
 export const live = () => CALCULATORS.filter((c) => c.status === 'live');
 export const byCategory = (slug: string) => CALCULATORS.filter((c) => c.category === slug);
 export const categoryOf = (calcSlug: string) => {

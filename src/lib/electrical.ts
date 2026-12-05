@@ -135,3 +135,13 @@ export function maxWires(type: string, size: ConduitSize, gauge: Gauge): number 
   if (w * 2 <= allowedArea(area, 31) + 1e-9) return 2;
   return w <= allowedArea(area, 53) + 1e-9 ? 1 : 0;
 }
+
+/** NEC 第 9 章表注 2：三根等径导线在弯头处卡线比（1.05 × D / d），落在 2.8–3.2 区间存在卡线风险 */
+export function jamRatio(type: string, size: ConduitSize, gauge: Gauge) {
+  const conduitArea = (CONDUITS[type] ?? CONDUITS.emt).area[size];
+  const wireArea = WIRE_AREA_THHN[gauge];
+  if (!(conduitArea > 0) || !(wireArea > 0)) return undefined;
+  const ratio = 1.05 * Math.sqrt(conduitArea / wireArea);
+  const risk = ratio >= 2.8 && ratio <= 3.2;
+  return { ratio, risk };
+}

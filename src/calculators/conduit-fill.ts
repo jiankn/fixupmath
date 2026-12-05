@@ -1,7 +1,7 @@
 // 线管填充率计算器（THHN/THWN-2）
 import type { CalculatorDef } from '../lib/calc-types';
 import { num, str } from '../lib/calc-types';
-import { conduitFill, maxWires, CONDUITS, CONDUIT_SIZES, GAUGES, gaugeLabel, type ConduitSize, type Gauge } from '../lib/electrical';
+import { conduitFill, maxWires, jamRatio, CONDUITS, CONDUIT_SIZES, GAUGES, gaugeLabel, type ConduitSize, type Gauge } from '../lib/electrical';
 import { fmt } from '../lib/format';
 import { limitMeter } from '../lib/result-visuals';
 
@@ -22,14 +22,20 @@ const def: CalculatorDef = {
     const type = str(v, 'type') || 'emt';
     const size = (str(v, 'size') || '3/4') as ConduitSize;
     const g1 = (str(v, 'gauge1') || '12') as Gauge;
+    const count1 = Math.floor(num(v, 'count1', 0));
+    const g2 = (str(v, 'gauge2') || '12') as Gauge;
+    const count2 = Math.floor(num(v, 'count2', 0));
     const r = conduitFill(type, size, [
-      { gauge: g1, count: num(v, 'count1', 0) },
-      { gauge: (str(v, 'gauge2') || '12') as Gauge, count: num(v, 'count2', 0) },
+      { gauge: g1, count: count1 },
+      { gauge: g2, count: count2 },
     ]);
     const max = maxWires(type, size, g1);
     // 能装下这些导线的最小管径
-    const smallest = CONDUIT_SIZES.find((s) => conduitFill(type, s, [{ gauge: g1, count: num(v, 'count1', 0) }, { gauge: (str(v, 'gauge2') || '12') as Gauge, count: num(v, 'count2', 0) }]).ok);
+    const smallest = CONDUIT_SIZES.find((s) => conduitFill(type, s, [{ gauge: g1, count: count1 }, { gauge: g2, count: count2 }]).ok);
     const typeLabel = CONDUITS[type]?.label ?? 'EMT';
+    const sameThreeGauge = r.count === 3 && (count2 === 0 || count1 === 0 || g1 === g2) ? (count1 > 0 ? g1 : g2) : undefined;
+    const jam = sameThreeGauge ? jamRatio(type, size, sameThreeGauge) : undefined;
+    const necRule = r.count <= 1 ? '1 conductor · 53% max (NEC Ch. 9 Table 1)' : r.count === 2 ? '2 conductors · 31% max (NEC Ch. 9 Table 1)' : '3+ conductors · 40% max (NEC Ch. 9 Table 1)';
     return {
       label: 'Conduit fill',
       value: fmt(r.fillPct, 1),
@@ -50,6 +56,12 @@ const def: CalculatorDef = {
           rows: [
             { label: `Max ${gaugeLabel(g1)} THHN in ${size} in`, value: String(max) },
             { label: 'Smallest conduit for these wires', value: smallest ? `${smallest} in` : 'larger than 4 in' },
+            { label: 'NEC fill rule', value: `${r.limit}%`, note: necRule },
+            ...(jam ? [{
+              label: '3-wire jam ratio (1.05D/d)',
+              value: `${fmt(jam.ratio, 2)} · ${jam.risk ? 'Jam risk (2.8–3.2)' : 'Low jam risk'}`,
+              note: jam.risk ? 'NEC Ch. 9 Note 2: avoid 2.8–3.2 around bends; upsize conduit' : 'Outside the 2.8–3.2 jamming zone (NEC Ch. 9 Note 2)',
+            }] : []),
           ],
         },
       ],

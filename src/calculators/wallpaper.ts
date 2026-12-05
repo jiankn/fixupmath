@@ -3,6 +3,7 @@ import type { CalculatorDef, ResultRow } from '../lib/calc-types';
 import { lenFt, lenIn, num, price, str } from '../lib/calc-types';
 import { wallpaperRolls, wallAreaFt2 } from '../lib/finish';
 import { fmt, int, money } from '../lib/format';
+import { wallpaperRollSvg } from '../lib/figures';
 
 export const ROLLS = [
   { value: '20.5x33', label: '20.5 in × 33 ft (standard double roll)', w: 20.5, l: 33 },
@@ -63,6 +64,7 @@ const def: CalculatorDef = {
       value: rollTooShort ? '—' : int(r.rolls),
       unit: rollTooShort ? '' : 'rolls',
       sub: `${int(r.strips)} strips · ${int(r.stripsPerRoll)} strips per roll`,
+      figure: r.strips > 0 && r.stripsPerRoll > 0 ? wallpaperRollSvg(roll.l * 12, r.stripIn, r.spacingIn, r.stripsPerRoll, r.startAllowanceIn) : undefined,
       blocks: [
         { title: 'Strips', rows: strips },
         { title: 'Wall area', rows: [{ label: 'Net wall area', value: `${fmt(wall, 0)} ft²`, note: 'Uses 3 × 7 ft doors and 3 × 5 ft windows' }] },

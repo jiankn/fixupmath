@@ -8,7 +8,7 @@ export const SITE = {
   contactEmail: 'hello@fixupmath.com',
   locale: 'en_US',
   // 社交账号等，建立后填入，用于 Organization 结构化数据
-  sameAs: [] as string[],
+  sameAs: ['https://github.com/jiankn/fixupmath', 'https://github.com/jiankn/fixupmath-standards'] as string[],
 };
 
 export const ADSENSE_CLIENT = import.meta.env.PUBLIC_ADSENSE_CLIENT as string | undefined;

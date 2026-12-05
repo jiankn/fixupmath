@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { readdir, rename, unlink } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { readPageDates, buildLastmodMap } from './src/lib/sitemap-lastmod';
+import { isIndexablePath } from './src/data/calculators';
 
 // 正式站默认使用已确认域名；预览构建可覆盖 SITE_URL 并设置 SITE_PREVIEW=true。
 const site = process.env.SITE_URL || 'https://fixupmath.com';
@@ -18,7 +19,7 @@ export default defineConfig({
   // 嵌入版页面不收录，也不进站点地图
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/embed/'),
+      filter: (page) => isIndexablePath(new URL(page).pathname),
       serialize(item) {
         const date = lastmod[new URL(item.url).pathname];
         return date ? { ...item, lastmod: date } : item;

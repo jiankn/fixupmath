@@ -8,7 +8,7 @@ import ArticleContents from './ArticleContents.astro';
 import Icon from './Icon.astro';
 import EmbedCode from './EmbedCode.astro';
 import { embedOf } from '../data/embeds';
-import { CALCULATORS, categoryOf } from '../data/calculators';
+import { CALCULATORS, categoryOf, isIndexableCalculator } from '../data/calculators';
 import type { CalculatorDef } from '../lib/calc-types';
 
 interface Props {
@@ -21,6 +21,7 @@ interface Props {
 }
 const { slug, title, description, h1, updated, def } = Astro.props;
 const entry = CALCULATORS.find((c) => c.slug === slug)!;
+const indexable = isIndexableCalculator(slug);
 const cat = categoryOf(slug)!;
 const embed = embedOf(slug);
 const related = (entry.related ?? [])
@@ -40,7 +41,7 @@ const app = {
 const updatedText = new Date(updated).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
 
-<Base title={title} description={description}>
+<Base title={title} description={description} noindex={!indexable}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(app)} />
   <div class="wrap">
     <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: cat.name, href: `/${cat.slug}/` }, { name: entry.name }]} />

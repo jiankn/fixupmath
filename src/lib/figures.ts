@@ -255,3 +255,138 @@ export function pitchSvg(rise: number, deg: number): string {
     note('Drawn to scale · pitch is the rise in inches for every 12 inches of horizontal run.')
   );
 }
+
+// ---- 地毯卷材：单块裁切排料平面图 ----
+export function carpetRollSvg(lengthFt: number, widthFt: number, rollFt: number, trimPerWallIn = 3): string {
+  if (!ok(lengthFt, widthFt, rollFt)) return '';
+  const trimFt = (2 * Math.max(0, trimPerWallIn)) / 12;
+  const alongLenFits = widthFt + trimFt <= rollFt + 1e-9;
+  const alongWidFits = lengthFt + trimFt <= rollFt + 1e-9;
+  const padL = 44, padR = 16, top = 26, bottom = 42;
+
+  if (!alongLenFits && !alongWidFits) {
+    // 两个方向都超卷宽：画出卷宽与较窄边对比及拼缝线
+    const narrow = Math.min(lengthFt, widthFt) + trimFt;
+    const run = Math.max(lengthFt, widthFt) + trimFt;
+    const s = Math.min((VW - padL - padR) / run, 160 / narrow);
+    const rw = run * s;
+    const rh = narrow * s;
+    const rollH = rollFt * s;
+    const x0 = Math.max(padL, (VW - rw) / 2 + 12);
+    const y0 = top;
+    const body =
+      rect('sf', x0, y0, rw, rh) +
+      rect('sh', x0, y0, rw, rollH) +
+      line('sb', x0, y0 + rollH, x0 + rw, y0 + rollH) +
+      `<text class="sa" x="${r1(x0 + rw / 2)}" y="${r1(y0 + rollH - 6)}" text-anchor="middle">Seam line (${r1(rollFt)} ft roll)</text>` +
+      hDim(x0, x0 + rw, y0 + rh + 14, `Longer run ${r1(run)} ft`) +
+      vDim(x0 - 14, y0, y0 + rh, `${r1(narrow)} ft`);
+    return (
+      svg(y0 + rh + bottom, 'Carpet seam layout diagram drawn to scale', body) +
+      key([['Roll width', `${r1(rollFt)} ft`], ['Min span (+trim)', `${r1(narrow)} ft`], ['Status', 'Seam required']]) +
+      note('Both room directions exceed the roll width after 3 in wall trim. Confirm seam placement and pile direction with your installer.')
+    );
+  }
+
+  // 选择最优单块裁切方向（都能放下时优先更短裁切长度；相等时顺长边）
+  const cutLenA = lengthFt + trimFt;
+  const cutLenB = widthFt + trimFt;
+  const useLength = alongLenFits && (!alongWidFits || cutLenA <= cutLenB + 1e-9);
+  const cutFt = useLength ? cutLenA : cutLenB;
+  const usedAcrossFt = (useLength ? widthFt : lengthFt) + trimFt;
+  const remnantFt = Math.max(0, rollFt - usedAcrossFt);
+  const orientation = useLength ? 'Pile along length' : 'Pile along width';
+
+  const s = Math.min((VW - padL - padR) / cutFt, 150 / rollFt);
+  const w = cutFt * s;
+  const h = rollFt * s;
+  const usedH = usedAcrossFt * s;
+  const x0 = Math.max(padL, (VW - w) / 2 + 12);
+  const y0 = top;
+  const midY = y0 + usedH / 2;
+  const arrowX1 = x0 + Math.max(10, w * 0.18);
+  const arrowX2 = x0 + Math.min(w - 10, w * 0.82);
+
+  let body =
+    rect('sf', x0, y0, w, h) +
+    rect('sh', x0, y0, w, usedH) +
+    rect('sk', x0, y0, w, usedH);
+  if (remnantFt > 0.05) {
+    body += line('sl', x0, y0 + usedH, x0 + w, y0 + usedH);
+    if (h - usedH >= 16) {
+      body += `<text class="st" x="${r1(x0 + w / 2)}" y="${r1(y0 + usedH + (h - usedH) / 2 + 4)}" text-anchor="middle">Offcut ${r1(remnantFt)} ft</text>`;
+    }
+  }
+  // 毛向箭头
+  if (arrowX2 - arrowX1 >= 24 && usedH >= 24) {
+    body +=
+      `<path class="sb" d="M${r1(arrowX1)} ${r1(midY)}H${r1(arrowX2)}M${r1(arrowX2 - 6)} ${r1(midY - 4)}L${r1(arrowX2)} ${r1(midY)}L${r1(arrowX2 - 6)} ${r1(midY + 4)}"/>` +
+      `<text class="sa" x="${r1(x0 + w / 2)}" y="${r1(midY - 7)}" text-anchor="middle">${orientation}</text>`;
+  }
+  body +=
+    hDim(x0, x0 + w, y0 + h + 14, `Cut ${r1(cutFt)} ft (incl. trim)`) +
+    vDim(x0 - 14, y0, y0 + h, `Roll ${r1(rollFt)} ft`);
+
+  return (
+    svg(y0 + h + bottom, 'Single-piece carpet roll cut diagram drawn to scale', body) +
+    key([
+      ['Best single cut', `${r1(cutFt)} ft × ${r1(rollFt)} ft`],
+      ['Billed roll area', `${r1(cutFt * rollFt)} ft²`],
+      ['Offcut strip', remnantFt > 0.01 ? `${r1(remnantFt)} ft wide` : 'None'],
+    ]) +
+    note(`Plan view of one seamless cut from a ${r1(rollFt)} ft roll (${orientation.toLowerCase()}). Shaded area includes 3 in trim on every wall.`)
+  );
+}
+
+// ---- 壁纸单卷裁切图：展示对花余量与余料 ----
+export function wallpaperRollSvg(
+  rollLengthIn: number,
+  stripIn: number,
+  spacingIn: number,
+  stripsPerRoll: number,
+  startAllowanceIn = 0,
+): string {
+  const n = Math.floor(stripsPerRoll);
+  if (!ok(rollLengthIn, stripIn, spacingIn) || n < 1) return '';
+  const pad = 18, top = 26, barH = 44, bottom = 40;
+  const usableW = VW - 2 * pad;
+  const s = usableW / rollLengthIn;
+  const X = (inch: number) => pad + Math.min(rollLengthIn, Math.max(0, inch)) * s;
+
+  let body = rect('sf', pad, top, usableW, barH);
+  const start = Math.max(0, startAllowanceIn);
+  if (start > 0) {
+    body += line('sl', X(start), top, X(start), top + barH);
+  }
+  let usedEnd = start;
+  for (let i = 0; i < n; i++) {
+    const segStart = start + i * spacingIn;
+    const segEnd = Math.min(rollLengthIn, segStart + stripIn);
+    usedEnd = Math.max(usedEnd, segEnd);
+    const segW = (segEnd - segStart) * s;
+    body += rect('sh', X(segStart), top, segW, barH) + rect('sk', X(segStart), top, segW, barH);
+    if (segW >= 22) {
+      body += `<text class="sa" x="${r1(X(segStart) + segW / 2)}" y="${r1(top + barH / 2 + 4)}" text-anchor="middle">#${i + 1}</text>`;
+    }
+    if (i < n - 1 && spacingIn > stripIn + 0.1) {
+      const gapStart = segEnd;
+      const gapEnd = start + (i + 1) * spacingIn;
+      body += line('sl', X(gapEnd), top, X(gapEnd), top + barH);
+      if ((gapEnd - gapStart) * s >= 24) {
+        body += `<text class="st" x="${r1(X((gapStart + gapEnd) / 2))}" y="${r1(top - 7)}" text-anchor="middle">match</text>`;
+      }
+    }
+  }
+  const tailIn = Math.max(0, rollLengthIn - usedEnd);
+  body += hDim(pad, pad + usableW, top + barH + 14, `One roll · ${r1(rollLengthIn / 12)} ft (${Math.round(rollLengthIn)} in)`);
+
+  return (
+    svg(top + barH + bottom, 'Single wallpaper roll strip cut map drawn to scale', body) +
+    key([
+      ['Usable strips', `${n} × ${r1(stripIn)} in`],
+      ['Pattern step', `${r1(spacingIn)} in`],
+      ['Roll tail left', `${r1(tailIn)} in`],
+    ]) +
+    note('Scale map of one roll. Shaded blocks are usable wall strips (with 4 in trim); unshaded gaps represent pattern-match waste and leftover tail.')
+  );
+}

@@ -10,9 +10,9 @@ const pageTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
 const socialImage = new URL('/images/brand/social-card.png', Astro.site).href;
 const socialImageAlt = 'FixUpMath — free calculators for home, yard, and building projects.';
 const nav = [
-  { name: 'All calculators', href: '/#all-calculators' },
-  { name: 'Concrete calculator', href: '/concrete-calculator/' },
-  { name: 'About', href: '/about/' },
+  { name: 'Core calculators', href: '/#start-heading' },
+  { name: 'All tools', href: '/#all-calculators' },
+  { name: 'About & standards', href: '/about/' },
 ];
 const org = {
   '@context': 'https://schema.org', '@type': 'Organization', '@id': `${origin}#organization`,
@@ -27,7 +27,7 @@ const org = {
   <script is:inline>try { const t = localStorage.getItem('fum-theme'); if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'; } catch {}</script>
   <title>{pageTitle}</title><meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
-  {(noindex || IS_PREVIEW) && <meta name="robots" content="noindex" />}
+  {(noindex || IS_PREVIEW) && <meta name="robots" content="noindex, follow" />}
   <link rel="icon" href="/favicon-d.png" type="image/png" sizes="512x512" />
   <link rel="icon" href="/favicon-d-192.png" type="image/png" sizes="192x192" />
   <link rel="icon" href="/favicon-d-32.png" type="image/png" sizes="32x32" />
@@ -79,7 +79,7 @@ const org = {
     <div class="wrap foot">
       <div class="footer-brand"><Brand /><p>Less guesswork.<br />More getting it done.</p><span class="small muted">Free calculators for home, yard, and building projects.</span></div>
       <div class="footer-links">
-        <nav aria-label="Explore"><strong>Plan your project</strong><a href="/#all-calculators">All calculators</a><a href="/concrete-masonry/">Concrete & masonry</a><a href="/landscaping/">Landscaping & yard</a><a href="/flooring-walls/">Flooring & walls</a></nav>
+        <nav aria-label="Explore"><strong>Core calculators</strong><a href="/carpet-calculator/">Carpet calculator</a><a href="/stair-calculator/">Stair calculator</a><a href="/rafter-calculator/">Rafter calculator</a><a href="/conduit-fill-calculator/">Conduit fill calculator</a><a href="/joist-span-calculator/">Joist span calculator</a><a href="/#all-calculators">All calculators</a></nav>
         <nav aria-label="Site information"><strong>FixUpMath</strong><a href="/about/">About our calculators</a><a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy policy</a><a href="/terms/">Terms of use</a></nav>
       </div>
     </div>

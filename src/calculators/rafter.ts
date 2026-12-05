@@ -25,14 +25,17 @@ const def: CalculatorDef = {
   ],
   compute(v) {
     const pitch = num(v, 'pitch', 6);
-    const r = rafter(lenFt(v, 'span'), pitch, lenIn(v, 'overhang'), lenIn(v, 'ridge'));
+    const spanIn = lenIn(v, 'span');
+    const ridgeIn = lenIn(v, 'ridge');
+    const runIn = Math.max(0, spanIn / 2 - ridgeIn / 2);
+    const r = rafter(lenFt(v, 'span'), pitch, lenIn(v, 'overhang'), ridgeIn);
     const perSide = rafterCount(lenFt(v, 'buildingLength'), num(v, 'spacing', 16));
     return {
       label: 'Rafter length',
       value: ftIn(r.totalIn),
       unit: '',
       sub: `${pitch}/12 pitch (${fmt(r.angle, 1)}°) · buy ${r.stockFt} ft boards`,
-      figure: rafterSvg(lenIn(v, 'span'), pitch, lenIn(v, 'overhang'), lenIn(v, 'ridge'), r.riseIn, r.totalIn),
+      figure: rafterSvg(spanIn, pitch, lenIn(v, 'overhang'), ridgeIn, r.riseIn, r.totalIn),
       blocks: [
         {
           title: 'Rafter',
@@ -42,6 +45,14 @@ const def: CalculatorDef = {
             { label: 'Rise at the ridge', value: ftIn(r.riseIn), note: 'Height gained from the wall to the ridge' },
             { label: 'Plumb cut angle', value: `${fmt(r.angle, 1)}°` },
           ],
+        },
+        {
+          title: 'Framing square & cuts',
+          rows: r.totalIn > 0 ? [
+            { label: 'Horizontal run', value: ftIn(runIn), note: 'Half span minus half ridge thickness' },
+            { label: 'Seat cut angle (level)', value: `${fmt(90 - r.angle, 1)}°`, note: 'Complementary birdsmouth level cut' },
+            { label: 'Framing square marks', value: `${pitch} in × 12 in`, note: 'Set pitch on tongue, 12 in on blade' },
+          ] : [],
         },
         { title: 'Count', rows: [{ label: 'Rafters', value: String(perSide * 2), note: `${perSide} per side, including both ends` }] },
       ],

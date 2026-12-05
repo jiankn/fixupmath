@@ -5,12 +5,24 @@ import ToolIllustration from '../components/ToolIllustration.astro';
 import HouseCutawayHero from '../components/HouseCutawayHero.astro';
 import ShapeDiagram from '../components/concrete/ShapeDiagram.astro';
 import { SITE } from '../site';
-import { CATEGORIES, byCategory, live } from '../data/calculators';
+import { CATEGORIES, byCategory, live, seedCalculators } from '../data/calculators';
 import { concreteResult, shapeVolumeFt3, readyMixOrder, fmt } from '../lib/concrete';
 const tools = live();
-const featuredSlugs = ['concrete-calculator', 'gravel-calculator', 'flooring-calculator', 'deck-calculator'];
-const featured = featuredSlugs.map(slug => tools.find(c => c.slug === slug)).filter(c => !!c);
-const materials = [{ image: 'concrete', summary: 'Slabs, footings, walls' }, { image: 'gravel', summary: 'Driveways, paths, base' }, { image: 'flooring', summary: 'Tile, hardwood, laminate' }, { image: 'deck', summary: 'Posts, beams, boards' }];
+const coreSeeds = seedCalculators();
+const seedBadges: Record<string, string> = {
+  'carpet-calculator': 'CRI 105 roll-cut plan',
+  'wallpaper-calculator': 'Pattern-match strip map',
+  'stair-calculator': 'IRC R311.7 code check',
+  'rafter-calculator': 'Plumb & seat cut sheet',
+  'rafter-span-chart': 'SFPA 2013 Tables 17 & 19',
+  'joist-span-calculator': 'AWC DCA 6-15 Table 2',
+  'conduit-fill-calculator': 'NEC Ch. 9 Table 1 + jam ratio',
+  'voltage-drop-calculator': 'NEC 3% & 5% limits',
+  'btu-calculator': 'ENERGY STAR & Manual J notes',
+  'square-footage-calculator': 'Multi-room & mixed units',
+  'retaining-wall-calculator': 'Blocks, caps & base rock',
+  'salt-pool-calculator': 'Target ppm dosing',
+};
 const icons: Record<string, string> = { 'concrete-masonry': 'slab', landscaping: 'leaf', 'decks-fences-framing': 'fence', 'flooring-walls': 'grid', 'roofing-siding': 'roof', 'electrical-hvac': 'bolt', pool: 'water' };
 const example = concreteResult(shapeVolumeFt3('slab', { length: { value: 10, unit: 'ft' }, width: { value: 10, unit: 'ft' }, thickness: { value: 4, unit: 'in' } }), 10);
 const websiteSchema = {
@@ -92,9 +104,19 @@ const websiteSchema = {
   </section>
   <div class="wrap">
     <section class="featured-section" aria-labelledby="start-heading">
-      <div class="section-heading"><div><h2 id="start-heading">Start with your material</h2><p>A practical starting point for your next project.</p></div><a class="text-link" href="#all-calculators">View all calculators <Icon name="arrow" size={18} /></a></div>
-      <div class="featured-tools">
-        {featured.map((c, i) => <a class="featured-tool" href={`/${c.slug}/`}><img class="material-image" src={`/images/home/${materials[i].image}.webp`} width="320" height="320" alt="" loading="lazy" decoding="async" /><div class="material-copy"><h3>{c.name.replace(' Calculator', '')}</h3><p>{materials[i].summary}</p><span class="tool-open"><span class="visually-hidden">Start calculating</span><Icon name="arrow" size={22} /></span></div></a>)}
+      <div class="section-heading"><div><h2 id="start-heading">Core code-checked &amp; layout calculators</h2><p>Our flagship estimators with published standards, visual cut plans, and verifiable math.</p></div><a class="text-link" href="#all-calculators">Browse all {tools.length} tools <Icon name="arrow" size={18} /></a></div>
+      <div class="seed-grid">
+        {coreSeeds.map((c) => (
+          <a class="seed-card" href={`/${c.slug}/`}>
+            <div class="seed-card-top">
+              <ToolIllustration slug={c.slug} />
+              {seedBadges[c.slug] && <span class="seed-badge">{seedBadges[c.slug]}</span>}
+            </div>
+            <h3>{c.name}</h3>
+            <p>{c.summary}</p>
+            <span class="tool-open">Open {c.name.toLowerCase()} <Icon name="arrow" size={16} /></span>
+          </a>
+        ))}
       </div>
     </section>
     <section id="all-calculators" class="directory" aria-labelledby="directory-heading">
@@ -453,15 +475,16 @@ if (controls && search && status && dropdown && dropdownList) {
 .hero-description{margin-bottom:18px}
 .hero-panorama{margin-top:20px}
 .featured-section{padding:20px 0 36px}
-.featured-section .section-heading{margin-bottom:12px}
-.featured-section .section-heading h2{font-size:1rem;margin:0}
-.featured-section .section-heading p{display:none}
-.featured-tools{gap:12px}
-.featured-tool{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;gap:10px;padding:12px;min-height:134px;background:transparent}
-.material-image{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
-.featured-tool h3{font-size:1.15rem;margin:0 0 5px}
-.featured-tool p{font-size:.8125rem;line-height:1.4;margin:0 0 8px}
-.tool-open{margin:0}
-@media(max-width:1050px){.featured-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.featured-tool{grid-template-columns:110px minmax(0,1fr)}}
-@media(max-width:700px){.hero-inner{padding-top:24px}.hero-panorama{margin-top:20px}.featured-tool{grid-template-columns:minmax(0,1fr);gap:2px;padding:12px;align-content:start}.material-image{height:110px}.featured-tool h3{font-size:1rem}.featured-section .section-heading{flex-direction:row;align-items:center}.featured-section .section-heading>.text-link{font-size:.75rem}.search-meta{font-size:.75rem}}
+.featured-section .section-heading{margin-bottom:16px}
+.featured-section .section-heading h2{font-size:1.35rem;margin:0 0 4px}
+.seed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.seed-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);text-decoration:none;transition:border-color .18s,background .18s}
+.seed-card:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.seed-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.seed-badge{font:600 .6875rem/1.3 var(--mono);color:var(--accent-strong);background:var(--accent-soft);padding:3px 7px;border-radius:4px;white-space:nowrap}
+.seed-card h3{font-size:1.05rem;margin:4px 0 0;line-height:1.3}
+.seed-card p{font-size:.84rem;color:var(--muted);line-height:1.5;margin:0}
+.seed-card .tool-open{margin-top:auto;padding-top:6px;font-size:.8rem}
+@media(max-width:1050px){.seed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hero-inner{padding-top:24px}.hero-panorama{margin-top:20px}.seed-grid{grid-template-columns:1fr}.featured-section .section-heading{flex-direction:column;align-items:start}.search-meta{font-size:.75rem}}
 </style>

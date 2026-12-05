@@ -9,7 +9,7 @@ const { cat } = Astro.props as { cat: Category };
 const items = byCategory(cat.slug).filter(c => c.status === 'live');
 const others = liveCategories().filter(c => c.slug !== cat.slug);
 ---
-<Base title={`${cat.name} Calculators | ${SITE.name}`} description={cat.description}>
+<Base title={`${cat.name} Calculators | ${SITE.name}`} description={cat.description} noindex>
 <div class="wrap">
   <Breadcrumbs items={[{ name:'Home',href:'/' },{ name:cat.name }]} />
   <div class="category-header"><div><p class="category-label">{items.length} free {items.length === 1 ? 'calculator' : 'calculators'}</p><h1>{cat.name}</h1><p class="lead">{cat.description}</p></div><Icon name="ruler" size={56} /></div>
